@@ -206,6 +206,7 @@ I topplinjen kan du også slå på **Stor tekst**, **Tykke linjer**, samt skjule
 ```text
 .
 ├── IEEE Paper - Additive Linearization Before FFT and CRT.pdf  # Komplett vitenskapelig rapport (IEEE-format)
+├── start_fft_lab.bat     # Windows-oppstartsfil (dobbeltklikk for GUI, --test for tester, --console for konsoll)
 ├── main.py               # Inngangspunkt for programmet
 ├── gui.py                # Tkinter-grensesnitt med 7 faner, ScrollableFrame og WrapBar
 ├── math_engine.py        # Sikker AST-formelevaluator, Radix-2 FFT/IFFT, NTT/CRT og Jensen-gap
@@ -227,6 +228,17 @@ I topplinjen kan du også slå på **Stor tekst**, **Tykke linjer**, samt skjule
 ## Kjøring og tester
 
 Krever kun Python 3.9+ med `tkinter` (inkludert i standardinstallasjonen på Windows/macOS).
+
+**Windows (hurtigstart):**
+Dobbeltklikk på `start_fft_lab.bat` for å starte programmet uten konsollvindu, eller kjør fra terminal:
+
+```bat
+start_fft_lab.bat            :: Start GUI uten konsollvindu
+start_fft_lab.bat --console  :: Start GUI med konsollvindu (feilsøking)
+start_fft_lab.bat --test     :: Kjør alle 9 automatiserte enhetstester
+```
+
+**Python direkte (Windows / macOS / Linux):**
 
 ```bash
 # Start programmet
