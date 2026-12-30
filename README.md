@@ -4,6 +4,8 @@
 
 Programmet kjører rett ut av boksen med ren Python 3-standardbibliotek (`tkinter`, `math`, `zlib`, `ast` — null krav om `pip install`; valgfri `Pillow` gir i tillegg støtte for JPG/BMP/WEBP). Alle fire brukergrensesnitt-temaer oppfyller **WCAG 2.1 AAA**-kontrast ($\ge 7:1$) med Okabe-Ito-inspirerte, fargeblind-sikre kurver, garantert synlige vertikale rullegardiner i alle paneler, auto-brytende verktøylinjer (`WrapBar`) og fullt dimensjonerte nedtrekksmenyer.
 
+> **Vitenskapelig rapport (PDF):** [IEEE Paper - Additive Linearization Before FFT and CRT.pdf](IEEE%20Paper%20-%20Additive%20Linearization%20Before%20FFT%20and%20CRT.pdf) — komplett IEEE-rapport med teoretisk rammeverk, eksperimentelle resultater, tabeller og referanser.
+
 ---
 
 ## Innholdsfortegnelse
@@ -25,7 +27,7 @@ Programmet kjører rett ut av boksen med ren Python 3-standardbibliotek (`tkinte
 
 Kjernen i laboratoriet er identiteten:
 
-$$h(x) = f(x) + \alpha \cdot g(x), \qquad \operatorname{FFT}(f) = \operatorname{FFT}(h) - \operatorname{FFT}(\alpha \cdot g), \qquad f_{\text{rek}} = \operatorname{IFFT}\!\big(\operatorname{FFT}(h) - \operatorname{FFT}(\alpha \cdot g)\big)$$
+$$h(x) = f(x) + \alpha \cdot g(x), \qquad \mathrm{FFT}(f) = \mathrm{FFT}(h) - \mathrm{FFT}(\alpha \cdot g), \qquad f_{\text{rek}} = \mathrm{IFFT}\!\big(\mathrm{FFT}(h) - \mathrm{FFT}(\alpha \cdot g)\big)$$
 
 I hovedvisningen velger du ett av 8 kuraterte par $(f(x), g(x))$ eller skriver inn egne matematiske formler via en sikker AST-evaluator (uten `eval()`). KPI-kortene øverst oppdateres i sanntid med lineæritet $R^2$, linearitetsgap RMS, maksimal FFT/IFFT-feil og eksakt modulær NTT/CRT-feil.
 
@@ -41,7 +43,7 @@ Dra $\alpha$ fra `0.00` til `1.50` for å se kurven rette seg gradvis ut mens FF
 
 ## Fane 2: FFT & Modulær NTT/CRT
 
-Viser spektral verifikasjon av $\operatorname{FFT}(f) = \operatorname{FFT}(h) - \operatorname{FFT}(\alpha g)$ med egen iterativ Radix-2 Cooley-Tukey FFT/IFFT og en eksakt heltalls **Number Theoretic Transform (NTT)** kombinert med det **kinesiske restteoremet (CRT)** over de to store primtallene $p_1 = 998244353$ og $p_2 = 1004535809$ (primitiv rot $r = 3$, skaleringsfaktor $S = 1000$).
+Viser spektral verifikasjon av $\mathrm{FFT}(f) = \mathrm{FFT}(h) - \mathrm{FFT}(\alpha g)$ med egen iterativ Radix-2 Cooley-Tukey FFT/IFFT og en eksakt heltalls **Number Theoretic Transform (NTT)** kombinert med det **kinesiske restteoremet (CRT)** over de to store primtallene $p_1 = 998244353$ og $p_2 = 1004535809$ (primitiv rot $r = 3$, skaleringsfaktor $S = 1000$).
 
 ### Lineært magnitudespekter og eksakt NTT/CRT-verifikasjon (`Par 4: To-frekvens harmonisk bølge`)
 ![Fane 2: Lineært FFT-spekter, identitetsfeil og NTT/CRT-verifikasjon](docs/screenshots/03_fft_crt_lineaer.png)
@@ -55,7 +57,7 @@ Viser spektral verifikasjon av $\operatorname{FFT}(f) = \operatorname{FFT}(h) - 
 
 Gitt kun den ikke-lineære funksjonen $f(x)$ beregner programmet linearitetsgapet $\Delta(x) = L_{\text{ref}}(x) - f(x)$ og kjører **4 uavhengige gjettemekanismer** for å finne en kompenserende funksjon $\hat{g}(x)$:
 
-1. **OMP Symbolsk Ordbok (mod $L$):** Projiserer gap og kandidatatomer ortogonalt på $\operatorname{span}\{1, x\}$ og bruker eksakt 2-atoms Gram-søk + Beam-OMP for å finne den enkleste symbolske formelen.
+1. **OMP Symbolsk Ordbok (mod $L$):** Projiserer gap og kandidatatomer ortogonalt på $\mathrm{span}\{1, x\}$ og bruker eksakt 2-atoms Gram-søk + Beam-OMP for å finne den enkleste symbolske formelen.
 2. **Eksakt $\Delta^2$-integrator:** Dobbel-integrerer negativ diskret krumning $-\Delta^2 f$ slik at $\Delta^2(f + \hat{g}) = 0$ eksakt for enhver funksjon.
 3. **Spektral FFT-topp-gjetter:** Hann-vinduet FFT kombinert med gyllent snitt-finjustering av kontinuerlige frekvenser $\omega$.
 4. **Polynom- & krumningsgjetter:** Velger laveste polynomgrad (opptil grad 5) som nuller ut krumningen.
@@ -136,7 +138,7 @@ Modusen inneholder **8 innebygde scenarier** fordelt på tre klasser:
 | 1 | CRT-ring $\mathbb{Z}/(p_1 \cdot 257)\mathbb{Z}$ ($\gcd = 1$) | `EKSAKT` | `crt_ring` | Ekte ringisomorfi: lineærisering mod $p_1 = 998244353$, tekst mod $257$. |
 | 2 | Reell to-skala FFT ($\varepsilon = 10^{-5}$) | `EKSAKT` | `real_two_scale` | Makrodel retter ut $f(x)$, mikrorest ($\varepsilon = 10^{-5}$) bærer $T + I$ i `float64`. |
 | 3 | Ikke-koprimisk CRT ($\gcd = 16$) | `UMULIG` | `crt_ring` | $m_1 = 998244368, m_2 = 256 \Rightarrow \gcd = 16$; ~15/16 av kongruensene mangler løsning i $\mathbb{Z}$. |
-| 4 | Lavpassfilter på FFT (25 %) | `UMULIG` | `real_two_scale` | Nuller øvre 75 % av frekvensene i $\operatorname{FFT}(g)$ — ikke-injektiv projeksjon gir irreversibelt tap. |
+| 4 | Lavpassfilter på FFT (25 %) | `UMULIG` | `real_two_scale` | Nuller øvre 75 % av frekvensene i $\mathrm{FFT}(g)$ — ikke-injektiv projeksjon gir irreversibelt tap. |
 | 5 | Float64-kollaps ($f + 10^{11}$) | `UMULIG` | `real_two_scale` | DC-nivå $10^{11}$ med $\varepsilon = 10^{-7}$ krever $> 18$ sifre og spises av 53-bit IEEE-754-avrunding. |
 | 6 | Liten modulus ($\bmod\, 64$) | `VANSKELIG` | `crt_ring` | $\gcd(p_1, 64) = 1$, men 256 byte-verdier kolliderer 4-til-1 i 64 restklasser. |
 | 7 | Kanalstøy på FFT ($0.65\varepsilon$) | `VANSKELIG` | `real_two_scale` | Deterministisk støy på grensen av $\pm 0.5\varepsilon$ gir delvis overlevende, delvis korrupt tekst. |
@@ -203,6 +205,7 @@ I topplinjen kan du også slå på **Stor tekst**, **Tykke linjer**, samt skjule
 
 ```text
 .
+├── IEEE Paper - Additive Linearization Before FFT and CRT.pdf  # Komplett vitenskapelig rapport (IEEE-format)
 ├── main.py               # Inngangspunkt for programmet
 ├── gui.py                # Tkinter-grensesnitt med 7 faner, ScrollableFrame og WrapBar
 ├── math_engine.py        # Sikker AST-formelevaluator, Radix-2 FFT/IFFT, NTT/CRT og Jensen-gap
